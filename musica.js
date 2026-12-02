@@ -1,6 +1,7 @@
 /* Música de fondo: "For The Love Of A Princess" (James Horner, Braveheart), Danish National Symphony Orchestra en directo (canal oficial DR Koncerthuset).
    El vídeo oficial de James Horner (HSW9UPQbeVQ) no se puede poner: su dueño bloquea la reproducción fuera de YouTube (error 150).
-   Mini reproductor en la esquina inferior izquierda del mapa, en bucle.
+   Mini reproductor (200x113, no menos: por debajo de 200 px de ancho YouTube abre el vídeo en otra pestaña en vez de reproducirlo aquí)
+   en la esquina inferior izquierda del mapa, en bucle.
    ✕ lo cierra y pausa; el botón 🎵 lo vuelve a abrir y lo reanuda.
    Se carga desde index.html con: <script src="musica.js"></script> justo antes de </body>. */
 (function () {
@@ -9,8 +10,8 @@
   var css = document.createElement('style');
   css.textContent =
     '.musica{position:relative;font-family:inherit}' +
-    '.musica-box{width:160px;height:90px;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 1px 5px rgba(0,0,0,.4)}' +
-    '.musica-box iframe{display:block;width:160px;height:90px;border:0}' +
+    '.musica-box{width:200px;height:113px;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 1px 5px rgba(0,0,0,.4)}' +
+    '.musica-box iframe{display:block;width:200px;height:113px;border:0}' +
     '.musica-x{position:absolute;top:-9px;right:-9px;width:22px;height:22px;padding:0;border:2px solid #fff;border-radius:50%;' +
       'background:#1b2430;color:#fff;font-size:11px;line-height:18px;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4)}' +
     '.musica-on{width:36px;height:36px;padding:0;border:2px solid rgba(0,0,0,.2);border-radius:50%;background:#fff;' +
@@ -56,8 +57,10 @@
     if (started || (e.target && root.contains(e.target))) return;
     play();
   }
-  document.addEventListener('pointerdown', firstGesture, true);
-  document.addEventListener('keydown', firstGesture, true);
+  // (en pantallas táctiles el permiso llega al levantar el dedo, no al apoyarlo)
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
+    document.addEventListener(t, firstGesture, true);
+  });
 
   root.querySelector('.musica-x').addEventListener('click', function () {
     closed = true; pending = false;
@@ -73,8 +76,8 @@
   var prev = window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady = function () {
     if (typeof prev === 'function') prev();
-    player = new YT.Player('musica-yt', {
-      width: 160, height: 90, videoId: ID,
+    player = window.musicaPlayer = new YT.Player('musica-yt', {
+      width: 200, height: 113, videoId: ID,
       playerVars: { autoplay: 1, loop: 1, playlist: ID, playsinline: 1, rel: 0 },
       events: {
         onReady: function () { ready = true; if (pending && !closed) player.playVideo(); },
