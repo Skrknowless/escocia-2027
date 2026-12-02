@@ -8,7 +8,7 @@
 
   var audio = new Audio(SRC);
   audio.loop = true;
-  audio.preload = 'metadata';   // no descarga los 5,5 MB hasta que empieza a sonar
+  audio.preload = 'auto';   // se descarga ya, para que suene en cuanto el navegador dé permiso
   audio.volume = 0.6;
 
   var css = document.createElement('style');
@@ -65,13 +65,16 @@
   audio.addEventListener('playing', function () { started = true; root.classList.add('sonando'); });
   audio.addEventListener('pause', function () { root.classList.remove('sonando'); });
 
-  // En pantallas táctiles el permiso para sonar llega al levantar el dedo, no al apoyarlo.
+  // Se intenta en todos los gestos: con ratón el permiso llega al pulsar; en pantallas táctiles,
+  // al levantar el dedo (tras un toque, una pulsación larga o un arrastre del mapa). El scroll de
+  // la página no da permiso en ningún navegador. Si un intento no vale, falla en silencio y se
+  // reintenta en el siguiente gesto.
   function firstGesture(e) {
     if (started || (e.target && root.contains(e.target))) return;
     play();
   }
-  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
-    document.addEventListener(t, firstGesture, true);
+  ['pointerdown', 'mousedown', 'touchstart', 'pointerup', 'mouseup', 'touchend', 'click', 'keydown'].forEach(function (t) {
+    document.addEventListener(t, firstGesture, { capture: true, passive: true });
   });
 
   root.querySelector('.musica-x').addEventListener('click', function () {
