@@ -1,22 +1,31 @@
-/* Música de fondo: "Wallace Courts Murron" (James Horner, banda sonora de Braveheart), canal oficial "James Horner - Topic", elegida por el usuario.
-   Sin autoplay: con autoplay=1 YouTube puede responder error 150 en estos vídeos; arranca con el primer toque.
-   Mini reproductor (200x113, no menos: por debajo de 200 px de ancho YouTube abre el vídeo en otra pestaña en vez de reproducirlo aquí)
-   en la esquina inferior izquierda del mapa, en bucle.
-   ✕ lo cierra y pausa; el botón 🎵 lo vuelve a abrir y lo reanuda.
+/* Música de fondo: "Scottish Warrior" (sounovamusic, Pixabay; licencia libre, sin atribución obligatoria).
+   El MP3 está en el repositorio: audio/scottish-warrior.mp3. Suena en bucle con un <audio> normal (sin YouTube).
+   Control pequeño en la esquina inferior izquierda del mapa: ✕ la para y lo quita; el botón 🎵 la vuelve a poner.
+   Los navegadores no dejan sonar una página hasta que se toca: arranca con el primer toque, clic o tecla.
    Se carga desde index.html con: <script src="musica.js"></script> justo antes de </body>. */
 (function () {
-  var ID = 'MnOFKGh5P78';
+  var SRC = 'audio/scottish-warrior.mp3';
+
+  var audio = new Audio(SRC);
+  audio.loop = true;
+  audio.preload = 'metadata';   // no descarga los 5,5 MB hasta que empieza a sonar
+  audio.volume = 0.6;
 
   var css = document.createElement('style');
   css.textContent =
-    '.musica{position:relative;font-family:inherit}' +
-    '.musica-box{width:200px;height:113px;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 1px 5px rgba(0,0,0,.4)}' +
-    '.musica-box iframe{display:block;width:200px;height:113px;border:0}' +
-    '.musica-x{position:absolute;top:-9px;right:-9px;width:22px;height:22px;padding:0;border:2px solid #fff;border-radius:50%;' +
-      'background:#1b2430;color:#fff;font-size:11px;line-height:18px;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4)}' +
-    '.musica-on{width:36px;height:36px;padding:0;border:2px solid rgba(0,0,0,.2);border-radius:50%;background:#fff;' +
-      'font-size:17px;line-height:32px;text-align:center;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.3)}' +
-    '.musica.cerrada .musica-box,.musica.cerrada .musica-x{display:none}' +
+    '.musica{font-family:inherit}' +
+    '.musica button{cursor:pointer;font-family:inherit;box-shadow:0 1px 5px rgba(0,0,0,.3)}' +
+    '.musica-pill{display:flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 11px;border-radius:999px;' +
+      'background:#fff;border:2px solid rgba(0,0,0,.2);box-shadow:0 1px 5px rgba(0,0,0,.3);font-size:15px;color:#1b2430}' +
+    '.musica-eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}' +
+    '.musica-eq i{display:block;width:3px;height:4px;background:#1f4e3d;border-radius:1px}' +
+    '.musica.sonando .musica-eq i{animation:musica-eq .9s ease-in-out infinite}' +
+    '.musica.sonando .musica-eq i:nth-child(2){animation-delay:.3s}' +
+    '.musica.sonando .musica-eq i:nth-child(3){animation-delay:.6s}' +
+    '@keyframes musica-eq{0%,100%{height:4px}50%{height:13px}}' +
+    '.musica-x{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#1b2430;color:#fff;font-size:11px;line-height:24px;box-shadow:none!important}' +
+    '.musica-on{width:36px;height:36px;padding:0;border:2px solid rgba(0,0,0,.2);border-radius:50%;background:#fff;font-size:17px;line-height:32px;text-align:center}' +
+    '.musica.cerrada .musica-pill{display:none}' +
     '.musica:not(.cerrada) .musica-on{display:none}' +
     '.musica-suelta{position:fixed;left:10px;bottom:10px;z-index:10000}';
   document.head.appendChild(css);
@@ -24,8 +33,9 @@
   var root = document.createElement('div');
   root.className = 'musica';
   root.innerHTML =
-    '<div class="musica-box"><div id="musica-yt"></div></div>' +
-    '<button type="button" class="musica-x" title="Quitar la música" aria-label="Quitar la música">✕</button>' +
+    '<div class="musica-pill" title="Música de fondo"><span aria-hidden="true">🎵</span>' +
+      '<span class="musica-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<button type="button" class="musica-x" title="Quitar la música" aria-label="Quitar la música">✕</button></div>' +
     '<button type="button" class="musica-on" title="Poner la música" aria-label="Poner la música">🎵</button>';
 
   // Dentro del mapa (abajo a la izquierda) si existe; si no, flotando en la esquina de la pantalla.
@@ -44,54 +54,34 @@
     document.body.appendChild(root);
   }
 
-  var player = null, ready = false, started = false, closed = false, pending = false;
+  var closed = false, started = false;
 
   function play() {
     if (closed) return;
-    if (ready) player.playVideo(); else pending = true;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { /* sin permiso todavía: se reintenta en el siguiente toque */ });
   }
 
-  // Los navegadores no dejan sonar una página hasta que el usuario la toca:
-  // arranca con el primer toque, clic o tecla en cualquier sitio.
+  audio.addEventListener('playing', function () { started = true; root.classList.add('sonando'); });
+  audio.addEventListener('pause', function () { root.classList.remove('sonando'); });
+
+  // En pantallas táctiles el permiso para sonar llega al levantar el dedo, no al apoyarlo.
   function firstGesture(e) {
     if (started || (e.target && root.contains(e.target))) return;
     play();
   }
-  // (en pantallas táctiles el permiso llega al levantar el dedo, no al apoyarlo)
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
     document.addEventListener(t, firstGesture, true);
   });
 
   root.querySelector('.musica-x').addEventListener('click', function () {
-    closed = true; pending = false;
+    closed = true;
+    audio.pause();
     root.classList.add('cerrada');
-    if (ready) player.pauseVideo();
   });
   root.querySelector('.musica-on').addEventListener('click', function () {
     closed = false;
     root.classList.remove('cerrada');
     play();
   });
-
-  var prev = window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady = function () {
-    if (typeof prev === 'function') prev();
-    player = window.musicaPlayer = new YT.Player('musica-yt', {
-      width: 200, height: 113, videoId: ID,
-      playerVars: { loop: 1, playlist: ID, playsinline: 1, rel: 0 },
-      events: {
-        onReady: function () { ready = true; if (pending && !closed) player.playVideo(); },
-        onStateChange: function (ev) {
-          if (ev.data === YT.PlayerState.PLAYING) {
-            started = true;
-            if (closed) player.pauseVideo();
-          }
-          if (ev.data === YT.PlayerState.ENDED && !closed) { player.seekTo(0); player.playVideo(); }
-        }
-      }
-    });
-  };
-  var s = document.createElement('script');
-  s.src = 'https://www.youtube.com/iframe_api';
-  document.head.appendChild(s);
 })();
