@@ -4,7 +4,7 @@
    Los navegadores no dejan sonar una página hasta que se toca: arranca con el primer toque, clic o tecla.
    Se carga desde index.html con: <script src="musica.js"></script> justo antes de </body>. */
 (function () {
-  var SRC = 'audio/scottish-warrior.mp3';
+  var SRC = 'audio/scottish-warrior.mp3?v=758cec39';   // ?v= cambia con cada MP3 nuevo para que móviles y PC no usen una copia vieja guardada
 
   var audio = new Audio(SRC);
   audio.loop = true;
