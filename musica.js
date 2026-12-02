@@ -1,11 +1,11 @@
-/* Música de fondo: "For The Love Of A Princess" (James Horner, Braveheart), Danish National Symphony Orchestra en directo (canal oficial DR Koncerthuset).
-   El vídeo oficial de James Horner (HSW9UPQbeVQ) no se puede poner: su dueño bloquea la reproducción fuera de YouTube (error 150).
+/* Música de fondo: "Wallace Courts Murron" (James Horner, banda sonora de Braveheart), canal oficial "James Horner - Topic", elegida por el usuario.
+   Sin autoplay: con autoplay=1 YouTube puede responder error 150 en estos vídeos; arranca con el primer toque.
    Mini reproductor (200x113, no menos: por debajo de 200 px de ancho YouTube abre el vídeo en otra pestaña en vez de reproducirlo aquí)
    en la esquina inferior izquierda del mapa, en bucle.
    ✕ lo cierra y pausa; el botón 🎵 lo vuelve a abrir y lo reanuda.
    Se carga desde index.html con: <script src="musica.js"></script> justo antes de </body>. */
 (function () {
-  var ID = '6Z8kqvNOjGg';
+  var ID = 'MnOFKGh5P78';
 
   var css = document.createElement('style');
   css.textContent =
@@ -78,7 +78,7 @@
     if (typeof prev === 'function') prev();
     player = window.musicaPlayer = new YT.Player('musica-yt', {
       width: 200, height: 113, videoId: ID,
-      playerVars: { autoplay: 1, loop: 1, playlist: ID, playsinline: 1, rel: 0 },
+      playerVars: { loop: 1, playlist: ID, playsinline: 1, rel: 0 },
       events: {
         onReady: function () { ready = true; if (pending && !closed) player.playVideo(); },
         onStateChange: function (ev) {
